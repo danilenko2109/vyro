@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "setup": "pnpm install && node scripts/init-env.mjs && pnpm --filter @vyra/shared build && pnpm --filter @vyra/api prisma:generate",
+    "bootstrap": "pnpm install && node scripts/init-env.mjs && pnpm --filter @vyra/shared build && pnpm --filter @vyra/api prisma:generate",
     "db:migrate": "pnpm --filter @vyra/api exec prisma migrate deploy",
     "db:seed": "pnpm --filter @vyra/api seed",
     "dev:api": "pnpm --filter @vyra/api dev",

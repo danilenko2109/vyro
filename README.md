@@ -18,7 +18,7 @@ Requirements: **Node.js 22+**, **pnpm 10** (`corepack enable` installs it), and 
 docker compose up -d
 
 # 2. Dependencies, apps/api/.env with generated secrets, shared package, Prisma client
-pnpm setup
+pnpm bootstrap
 
 # 3. (optional) first administrator: edit apps/api/.env
 #    SEED_ADMIN_EMAIL=you@example.com
