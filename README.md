@@ -36,7 +36,7 @@ pnpm dev:web     # http://localhost:5173/design (design-system reference)
 
 In development, emails (verification, password reset) are not sent; their links are printed in the `dev:api` terminal.
 
-Tests: `pnpm test` (API tests use the `vyra_test` database: `docker compose exec postgres createdb -U vyra vyra_test` once).
+Tests: `pnpm test` (needs PostgreSQL and Redis from `docker compose up -d`; the API tests create and migrate their own `vyra_test` database on first run).
 
 End-to-end test of the buyer journey (needs the three dev processes running):
 

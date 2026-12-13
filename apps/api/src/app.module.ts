@@ -43,6 +43,8 @@ import { NotificationsService } from './modules/engagement/notifications.service
 import { NotificationsController } from './modules/engagement/notifications.controller.js';
 import { SupportService } from './modules/engagement/support.service.js';
 import { SupportController } from './modules/engagement/support.controller.js';
+import { OperationsService } from './modules/operations/operations.service.js';
+import { OperationsController } from './modules/operations/operations.controller.js';
 
 /** Infrastructure shared by every domain module. */
 @Global()
@@ -104,7 +106,14 @@ export class TrackingModule {}
 export class EngagementModule {}
 
 @Module({
-  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule, TrackingModule, EngagementModule],
+  providers: [OperationsService],
+  controllers: [OperationsController],
+  exports: [OperationsService],
+})
+export class OperationsModule {}
+
+@Module({
+  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule, TrackingModule, EngagementModule, OperationsModule],
   controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

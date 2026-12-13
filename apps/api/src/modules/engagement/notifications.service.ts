@@ -18,6 +18,7 @@ export const NOTIFICATION_TYPES: Record<string, { label: string; category: Notif
   'offer.access': { label: 'Offer access decisions', category: 'CAMPAIGN' },
   'support.reply': { label: 'Replies to my support tickets', category: 'SUPPORT' },
   'support.ticket': { label: 'New messages in tickets I handle', category: 'SUPPORT' },
+  'task.assigned': { label: 'Tasks assigned to me and reminders', category: 'TEAM' },
 };
 
 const CAMPAIGN_TITLES: Record<string, string> = {
@@ -91,6 +92,10 @@ export class NotificationsService implements OnModuleInit {
         await this.notify({ membershipId: p.ownerMembershipId, category: 'CONVERSION', type: 'conversion.status', title: text[0]!, body: text[1]!, link: '/app/conversions' });
         return;
       }
+      case 'task.assigned':
+      case 'task.reminder':
+        await this.notify({ membershipId: p.assigneeId!, category: 'TEAM', type: 'task.assigned', title: e.type === 'task.reminder' ? 'Task reminder' : 'New task assigned to you', body: p.title ?? '', link: '/work/tasks', priority: e.type === 'task.reminder' ? 1 : 0 });
+        return;
       case 'offer.access_decided': {
         const o = await this.prisma.offer.findUnique({ where: { id: p.offerId! }, select: { name: true } });
         const title = { APPROVED: 'Offer access granted', REJECTED: 'Offer access request declined', REVOKED: 'Offer access revoked' }[p.decision as 'APPROVED'];

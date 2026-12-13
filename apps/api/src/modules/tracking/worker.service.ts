@@ -1,3 +1,5 @@
+import { ModuleRef } from '@nestjs/core';
+import { OperationsService } from '../operations/operations.service.js';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Worker, type Job } from 'bullmq';
 import { PrismaService } from '../../common/prisma.service.js';
@@ -23,6 +25,7 @@ export class WorkerService implements OnModuleDestroy {
     private readonly postbacks: PostbacksService,
     private readonly recon: ReconciliationService,
     private readonly risk: RiskService,
+    private readonly moduleRef: ModuleRef,
   ) {}
 
   async start({ schedule = true } = {}) {
@@ -37,6 +40,7 @@ export class WorkerService implements OnModuleDestroy {
       const q = this.queues.queue(QUEUE.maintenance);
       await q.upsertJobScheduler('nightly-invariants', { pattern: '0 3 * * *', tz: 'UTC' }, { name: 'nightly-invariants' });
       await q.upsertJobScheduler('expire-approvals', { every: 3_600_000 }, { name: 'expire-approvals' });
+      await q.upsertJobScheduler('task-reminders', { every: 60_000 }, { name: 'task-reminders' });
     }
     this.log.log('Workers started');
   }
@@ -47,6 +51,7 @@ export class WorkerService implements OnModuleDestroy {
       const r = await this.prisma.approvalRequest.updateMany({ where: { status: 'PENDING', expiresAt: { lt: new Date() } }, data: { status: 'EXPIRED' } });
       return { expired: r.count };
     }
+    if (name === 'task-reminders') return this.moduleRef.get(OperationsService, { strict: false }).sendTaskReminders();
     this.log.warn(`Unknown maintenance job ${name}`);
   }
 
