@@ -2,7 +2,9 @@
   "name": "vyra",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm -r test",
@@ -11,5 +13,8 @@
     "db:migrate": "pnpm --filter @vyra/api prisma:migrate",
     "dev:api": "pnpm --filter @vyra/api dev",
     "dev:web": "pnpm --filter @vyra/web dev"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
   }
 }
