@@ -6,13 +6,15 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "pnpm -r build",
-    "test": "pnpm -r test",
-    "lint": "pnpm -r lint",
-    "typecheck": "pnpm -r typecheck",
-    "db:migrate": "pnpm --filter @vyra/api prisma:migrate",
+    "setup": "pnpm install && node scripts/init-env.mjs && pnpm --filter @vyra/shared build && pnpm --filter @vyra/api prisma:generate",
+    "db:migrate": "pnpm --filter @vyra/api exec prisma migrate deploy",
+    "db:seed": "pnpm --filter @vyra/api seed",
     "dev:api": "pnpm --filter @vyra/api dev",
-    "dev:web": "pnpm --filter @vyra/web dev"
+    "dev:web": "pnpm --filter @vyra/web dev",
+    "build": "pnpm --filter @vyra/shared build && pnpm -r --filter !@vyra/shared build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0"

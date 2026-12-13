@@ -10,15 +10,35 @@ Performance marketing and traffic arbitrage operating system: offers, campaigns,
 - [Roadmap and open decisions](docs/roadmap.md)
 
 ## Local development
-Requirements: Node 22+, pnpm 10, Docker (or local Postgres 16 + Redis 7).
+
+Requirements: **Node.js 22+**, **pnpm 10** (`corepack enable` installs it), and **Docker** (for PostgreSQL 16, Redis 7 and MinIO). Without Docker, a local PostgreSQL 16 and Redis 7 on the default ports work too.
 
 ```bash
-docker compose up -d            # postgres, redis, minio
-pnpm install
-cp apps/api/.env.example apps/api/.env   # fill the three secrets
+# 1. Infrastructure
+docker compose up -d
+
+# 2. Dependencies, apps/api/.env with generated secrets, shared package, Prisma client
+pnpm setup
+
+# 3. (optional) first administrator: edit apps/api/.env
+#    SEED_ADMIN_EMAIL=you@example.com
+#    SEED_ADMIN_PASSWORD=at-least-12-characters
+
+# 4. Database schema and reference data
 pnpm db:migrate
-pnpm test
+pnpm db:seed
+
+# 5. Run (two terminals)
+pnpm dev:api     # http://localhost:4000/api/v1/health, API docs at http://localhost:4000/api/docs
+pnpm dev:web     # http://localhost:5173/design (design-system reference)
 ```
+
+In development, emails (verification, password reset) are not sent; their links are printed in the `dev:api` terminal.
+
+Tests: `pnpm test` (API tests use the `vyra_test` database: `docker compose exec postgres createdb -U vyra vyra_test` once).
+
+### What runs today
+See [docs/roadmap.md](docs/roadmap.md) for phase status. The API (auth, sessions, RBAC, CRM, audit) is usable through `/api/docs`; application screens (`/app`, `/work`, `/admin`) are built in Phases 7–8.
 
 ## Layout
 - `apps/api` — NestJS modular monolith (API, tracking endpoints, Telegram webhook, workers)
