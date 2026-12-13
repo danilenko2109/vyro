@@ -43,6 +43,9 @@
   --color-accent-fg: #0b0d12;
   --color-success: var(--color-teal-500);
   --color-danger: var(--color-rose-500);
+  /* Chart series (categorical slots 1–2, validated on the surface color for CVD and contrast) */
+  --color-series-1: #338ced;
+  --color-series-2: #e76624;
   --color-warning: var(--color-amber-500);
   --color-info: var(--color-sky-500);
 

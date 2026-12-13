@@ -16,7 +16,7 @@ export function Panel({ title, actions, children, className, bodyClassName, desc
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className={cn(bodyClassName)}>{children}</div>
+      <div className={cn(bodyClassName ?? 'p-4')}>{children}</div>
     </section>
   );
 }

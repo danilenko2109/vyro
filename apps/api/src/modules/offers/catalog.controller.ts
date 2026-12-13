@@ -90,6 +90,16 @@ export class OfferAccessController {
 export class CatalogController {
   constructor(private readonly prisma: PrismaService, private readonly audit: AuditService) {}
 
+  /** Countries and currencies for pickers. Any signed-in member. */
+  @Get('reference')
+  async reference() {
+    const [countries, currencies] = await Promise.all([
+      this.prisma.country.findMany({ where: { isEnabled: true }, orderBy: { name: 'asc' }, select: { code: true, name: true, isRestricted: true } }),
+      this.prisma.currency.findMany({ where: { isEnabled: true }, orderBy: { code: 'asc' }, select: { code: true, name: true, minorUnit: true } }),
+    ]);
+    return { countries, currencies };
+  }
+
   @Get('advertisers') @RequirePermission('networks.read')
   advertisers(@CurrentActor() a: Actor) { return this.prisma.advertiser.findMany({ where: { organizationId: a.organizationId }, orderBy: { name: 'asc' } }); }
 
