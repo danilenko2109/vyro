@@ -16,11 +16,12 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="grid max-w-3xl gap-5">
+      <div className="grid max-w-3xl grid-cols-1 gap-5">
         <Profile />
         <Password />
         <TwoFactor />
         <Sessions />
+        <NotificationPrefs />
       </div>
     </>
   );
@@ -34,7 +35,7 @@ function Profile() {
   const save = useMutation({ mutationFn: () => api('/me', { method: 'PATCH', body: { displayName: name.trim(), timezone: tz } }), onSuccess: async () => { await reloadMe(); toast.success('Profile saved'); }, onError: (e) => toastError(e) });
   return (
     <Panel title="Profile">
-      <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid gap-4 sm:grid-cols-2">
+      <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Name"><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} /></Field>
         <Field label="Email" hint={me!.emailVerified ? 'Confirmed' : 'Not confirmed yet'}><Input value={me!.email} readOnly /></Field>
         <Field label="Time zone" hint="Used for dates in reports and notifications"><NativeSelect value={tz} onChange={(e) => setTz(e.target.value)}>{zones.map((z) => <option key={z}>{z}</option>)}</NativeSelect></Field>
@@ -58,7 +59,7 @@ function Password() {
   });
   return (
     <Panel title="Password">
-      <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2" noValidate>
+      <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
         <Field label="Current password" error={form.formState.errors.currentPassword?.message} className="sm:col-span-2"><Input type="password" autoComplete="current-password" {...form.register('currentPassword')} /></Field>
         <Field label="New password" error={form.formState.errors.newPassword?.message}><Input type="password" autoComplete="new-password" {...form.register('newPassword')} /></Field>
         <Field label="Repeat new password" error={form.formState.errors.confirm?.message}><Input type="password" autoComplete="new-password" {...form.register('confirm')} /></Field>
@@ -148,4 +149,37 @@ function describeUa(ua: string | null) {
   const browser = /edg\//i.test(ua) ? 'Edge' : /firefox/i.test(ua) ? 'Firefox' : /chrome/i.test(ua) ? 'Chrome' : /safari/i.test(ua) ? 'Safari' : 'Browser';
   const os = /windows/i.test(ua) ? 'Windows' : /iphone|ipad/i.test(ua) ? 'iOS' : /android/i.test(ua) ? 'Android' : /mac os/i.test(ua) ? 'macOS' : /linux/i.test(ua) ? 'Linux' : '';
   return `${browser}${os ? ` on ${os}` : ''}`;
+}
+
+interface Pref { type: string; label: string; category: string; channels: Array<{ channel: string; enabled: boolean; available: boolean }> }
+
+function NotificationPrefs() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['notifications', 'preferences'], queryFn: () => api<Pref[]>('/notifications/preferences') });
+  // Optimistic: the switch flips at once (local state) and falls back to the server value if the save fails.
+  const [pending, setPending] = useState<Record<string, boolean>>({});
+  const settle = (type: string) => setPending(({ [type]: _, ...rest }) => rest);
+  const save = useMutation({
+    mutationFn: (p: { type: string; enabled: boolean }) => api<Pref[]>('/notifications/preferences', { method: 'PUT', body: { preferences: [{ type: p.type, channel: 'IN_APP', enabled: p.enabled }] } }),
+    onSuccess: (d, p) => { qc.setQueryData(['notifications', 'preferences'], d); settle(p.type); },
+    onError: (e, p) => { settle(p.type); toastError(e); },
+  });
+  return (
+    <Panel title="Notifications" description="Choose what appears in your notification bell. Telegram delivery becomes available once you link the VYRA bot.">
+      {q.isLoading ? <Skeleton className="h-32" /> : q.error ? <ErrorState error={q.error} onRetry={() => q.refetch()} /> : (
+        <ul className="flex flex-col divide-y divide-border">
+          {q.data!.map((p) => {
+            const inApp = p.channels.find((c) => c.channel === 'IN_APP');
+            return (
+              <li key={p.type} className="flex items-center justify-between gap-4 py-2.5 first:pt-0 last:pb-0">
+                <label htmlFor={`pref-${p.type}`} className="text-sm">{p.label}</label>
+                <input id={`pref-${p.type}`} type="checkbox" role="switch" className="size-4 accent-[var(--color-accent)]" checked={pending[p.type] ?? !!inApp?.enabled}
+                  onChange={(e) => { const v = e.target.checked; setPending((x) => ({ ...x, [p.type]: v })); save.mutate({ type: p.type, enabled: v }); }} />
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Panel>
+  );
 }

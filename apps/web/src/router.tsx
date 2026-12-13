@@ -30,6 +30,9 @@ const routes: RouteObject[] = [
       { path: 'conversions', lazy: lazy(() => import('./routes/app/ConversionsPage')) },
       { path: 'finance', lazy: lazy(() => import('./routes/app/FinancePage')) },
       { path: 'settings', lazy: lazy(() => import('./routes/app/SettingsPage')) },
+      { path: 'notifications', lazy: lazy(() => import('./routes/app/NotificationsPage')) },
+      { path: 'support', lazy: lazy(() => import('./routes/app/SupportPage')) },
+      { path: 'support/:id', lazy: lazy(() => import('./routes/app/SupportTicketPage')) },
     ],
   },
 ];

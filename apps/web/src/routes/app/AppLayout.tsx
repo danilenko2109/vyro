@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { DropdownMenu as M } from 'radix-ui';
-import { BarChart3, Banknote, Gauge, Image, LayoutGrid, LogOut, Megaphone, Settings, Target, Briefcase } from 'lucide-react';
+import { BarChart3, Banknote, Gauge, Image, LayoutGrid, LogOut, Megaphone, Settings, Target, Briefcase, LifeBuoy } from 'lucide-react';
 import { AppShell, type NavSection } from '@/components/layout/AppShell';
 import { Button, InlineAlert, Skeleton, toast, toastError } from '@/components/ui';
 import { api } from '@/lib/api';
 import { isStaff, useAuth } from '@/lib/auth';
+import { NotificationBell } from '@/components/NotificationBell';
 
 const sections: NavSection[] = [
   { items: [{ to: '/app', label: 'Dashboard', icon: Gauge, end: true }] },
@@ -19,7 +20,7 @@ const sections: NavSection[] = [
     { to: '/app/conversions', label: 'Conversions', icon: Target },
   ] },
   { title: 'Money', items: [{ to: '/app/finance', label: 'Finance', icon: Banknote }] },
-  { title: 'Account', items: [{ to: '/app/settings', label: 'Settings', icon: Settings }] },
+  { title: 'Account', items: [{ to: '/app/support', label: 'Support', icon: LifeBuoy }, { to: '/app/settings', label: 'Settings', icon: Settings }] },
 ];
 
 /** Redirects to sign-in when there is no session; shows a skeleton while the session is restored. */
@@ -78,7 +79,7 @@ export default function AppLayout() {
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
     <RequireAuth>
-      <AppShell sections={sections} topbar={<UserMenu />}>
+      <AppShell sections={sections} topbar={<><NotificationBell /><UserMenu /></>}>
         <VerifyBanner />
         <Outlet />
       </AppShell>

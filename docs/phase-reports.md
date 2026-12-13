@@ -136,3 +136,29 @@
   - Risk case review API and UI → Phase 8.
   - Redirect p99 load test → Phase 11.
   - Platform margin (network revenue minus buyer payout) is stored on each conversion and in stats, but booked in the ledger only when network settlements are imported (Phase 10).
+
+## Phase 7 — User application (parts 1–2 done; part 3, the public site, next)
+- **Screens (`/app`, React):**
+  - Sign-in with a 2FA step, registration, email confirmation, password reset.
+  - Dashboard with a 30-day spend/revenue chart, offers catalog with filters and favourites, offer details with access requests.
+  - Campaigns: offer and traffic source are chosen when the draft is created; the wizard then covers basics, targeting, schedule, creatives, tracking, budget and review, saving each step with optimistic version checks.
+  - Campaign workspace: overview with lifecycle actions, tracking links, performance, history, comments.
+  - Creatives, reports, conversions, finance (balances, ledger, deposits with bank instructions, withdrawals with step-up confirmation), settings (profile, password, 2FA, sessions, notification preferences).
+  - Notifications: bell with unread count (polled every 30 s while the tab is visible), recent list, full page with filters.
+  - Support: ticket list, new ticket, conversation, reply, mark as solved; replying reopens a solved ticket.
+- **Backend added in part 2 (`apps/api/src/modules/engagement`):**
+  - Notifications built from domain events: campaign status and review, low budget, deposits, withdrawals, conversion approval/rejection/reversal, offer access decisions, support replies. Each is stored with an in-app delivery record and honours per-type preferences.
+  - Support tickets with scopes: customers see their own; managers see tickets of their assigned customers; support leads see the organisation. Internal notes are never returned to customers and customers cannot write them. First-response time is recorded, the first staff reply takes the ticket, assignment is audited and limited to people who can answer tickets.
+- **Endpoints (new):** `GET /notifications`, `GET /notifications/unread-count`, `POST /notifications/:id/read`, `POST /notifications/read-all`, `GET|PUT /notifications/preferences`, `POST|GET /support/tickets`, `GET|PATCH /support/tickets/:id`, `POST /support/tickets/:id/messages`, `POST /support/tickets/:id/resolve`, `GET /support/agents`, `GET /reference`.
+- **DB changes:** none (Phase 1 schema).
+- **Tests:**
+  - API: 10 new (85 in total), including scope isolation of tickets, hidden internal notes, assignment rules, preference opt-out, pagination and event-driven notifications. Mutation-checked: returning internal notes to customers fails a test.
+  - Web: 15 unit tests (API client, auth refresh, money and stats helpers, UI accessibility).
+  - End-to-end (`pnpm test:e2e`, Playwright against the running stack): register → confirm email → deposit with two finance approvals → creative → full wizard → staff approval → launch → tracking link → clicks → network postback → approved conversion visible → support ticket with staff reply and notification → withdrawal with step-up. Passes repeatedly against the dev database.
+  - Manual check of every new screen at 1440 px and 390 px: no horizontal overflow, no console errors.
+- **Known issues and remaining work:**
+  - Public website and legal pages (privacy policy, terms, cookie policy as drafts for counsel) are not built yet: `/` currently redirects to `/app`. Next step (part 3).
+  - Campaign workspace has 5 tabs; creatives, spend and per-campaign conversions are on their own pages for now. A per-campaign spend/finance tab comes with Phase 10 spend import.
+  - Notification links for staff point to `/work/...`, which is built in Phase 8.
+  - Support attachments are not enabled: uploads need malware scanning (an external service decision).
+  - Notifications by Telegram arrive with the bot (Phase 9); by email once an email provider is configured.

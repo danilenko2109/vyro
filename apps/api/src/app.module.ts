@@ -39,6 +39,10 @@ import { PostbacksService } from './modules/tracking/postbacks.service.js';
 import { IntegrationsService } from './modules/tracking/integrations.service.js';
 import { WorkerService } from './modules/tracking/worker.service.js';
 import { PostbackController, RedirectController, TrackingController } from './modules/tracking/tracking.controller.js';
+import { NotificationsService } from './modules/engagement/notifications.service.js';
+import { NotificationsController } from './modules/engagement/notifications.controller.js';
+import { SupportService } from './modules/engagement/support.service.js';
+import { SupportController } from './modules/engagement/support.controller.js';
 
 /** Infrastructure shared by every domain module. */
 @Global()
@@ -93,7 +97,14 @@ export class CampaignsModule {}
 export class TrackingModule {}
 
 @Module({
-  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule, TrackingModule],
+  providers: [NotificationsService, SupportService],
+  controllers: [NotificationsController, SupportController],
+  exports: [NotificationsService, SupportService],
+})
+export class EngagementModule {}
+
+@Module({
+  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule, TrackingModule, EngagementModule],
   controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

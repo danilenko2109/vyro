@@ -15,9 +15,12 @@
     "build": "pnpm --filter @vyra/shared build && pnpm -r --filter !@vyra/shared build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint"
+    "lint": "pnpm -r lint",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0"
+    "@playwright/test": "^1.66.0",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
   }
 }

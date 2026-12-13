@@ -49,7 +49,7 @@ describe('api client', () => {
 
   it('turns error envelopes into ApiError with field errors', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ error: { code: 'VALIDATION_FAILED', message: 'bad', details: { issues: [{ path: 'email', message: 'Invalid email' }] }, requestId: 'req_1' } }), { status: 400 })));
-    const err = await api('/auth/register', { method: 'POST', body: {} }).catch((e) => e);
+    const err = (await api('/auth/register', { method: 'POST', body: {} }).catch((e: unknown) => e)) as ApiError;
     expect(err).toBeInstanceOf(ApiError);
     expect(err.requestId).toBe('req_1');
     expect(fieldErrors(err)).toEqual({ email: 'Invalid email' });
