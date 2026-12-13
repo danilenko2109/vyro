@@ -7,3 +7,4 @@ onlyBuiltDependencies:
   - "@prisma/engines"
   - esbuild
   - "@nestjs/core"
+  - "@swc/core"

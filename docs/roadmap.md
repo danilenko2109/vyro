@@ -5,8 +5,8 @@ Each phase ends with: the monorepo builds, tests pass, migrations apply on a cle
 | # | Phase | Scope | Exit criteria | Status |
 |---|---|---|---|---|
 | 1 | Discovery & architecture | architecture, ADRs, Prisma schema + invariant migration, API spec, permission matrix, roadmap, monorepo skeleton | schema migrates on Postgres 16; shared package tests pass | **Done** |
-| 2 | Design system | tokens (spec palette), Inter + tabular numerals, layout shells (public, app, work, admin), sidebar/nav, DataTable (sort/filter/paginate/keyboard), form controls with RHF+Zod, buttons, status badges, dialogs/confirm, toasts, skeletons, empty/error states | component gallery route renders every component; a11y checks (axe) pass; no hardcoded colors outside tokens | Next |
-| 3 | Auth & core backend | NestJS app, config validation, Prisma service, request context, error/success envelopes, idempotency, rate limiting, auth (register, verify, login, refresh rotation, logout, reset, sessions, TOTP MFA, step-up), orgs/memberships/teams, RBAC guard + scope policies, audit log, seed of permissions & roles, OpenAPI | auth & permission test scenarios from spec §22 pass against a real Postgres | |
+| 2 | Design system | tokens (spec palette), Inter + tabular numerals, layout shells (public, app, work, admin), sidebar/nav, DataTable (sort/filter/paginate/keyboard), form controls with RHF+Zod, buttons, status badges, dialogs/confirm, toasts, skeletons, empty/error states | component gallery route renders every component; a11y checks (axe) pass; no hardcoded colors outside tokens | **Done** |
+| 3 | Auth & core backend | NestJS app, config validation, Prisma service, request context, error/success envelopes, idempotency, rate limiting, auth (register, verify, login, refresh rotation, logout, reset, sessions, TOTP MFA, step-up), orgs/memberships/teams, RBAC guard + scope policies, audit log, seed of permissions & roles, OpenAPI | auth & permission test scenarios from spec §22 pass against a real Postgres | **Done** |
 | 4 | Marketing operations | advertisers, networks, offers (catalog, filters, favorites, compare, access requests), creatives (upload to S3-compatible storage, review), traffic sources, campaign wizard API, state machine, approvals, comments, history | campaign lifecycle tests (draft → completed/cancelled) pass | |
 | 5 | Financial engine | wallets, ledger posting service with locking, reservations/spend/release, deposits (manual bank transfer + provider adapter interface), withdrawals with four-eyes, adjustments, refunds, settlements, reconciliation jobs, nightly invariant check | finance tests incl. concurrent reservation race and duplicate request protection pass; DB triggers reject unbalanced/mutated ledger rows | |
 | 6 | Tracking engine | tracking links, `/t/:token` redirect with Redis cache + queue, click worker, generic S2S postback + CSV import adapters, conversion review workflow, attribution (last/first click, window), dedupe, funnel config, fraud detectors + review queue, daily aggregation | tracking tests incl. duplicate postback, reversal, attribution window; redirect p99 measured | |
@@ -21,8 +21,8 @@ Each phase ends with: the monorepo builds, tests pass, migrations apply on a cle
 
 | Item | Needed for | Default until decided |
 |---|---|---|
-| GitHub repository to push to | all phases | code kept in the project workspace |
-| Who are the tenants: one operating company (single org) or SaaS for many arbitrage teams? | onboarding, billing | schema supports many; registration creates a personal org per buyer unless joining by invite |
+| ~~GitHub repository~~ | all phases | resolved: danilenko2109/vyro |
+| Who are the tenants: one operating company (single org) or SaaS for many arbitrage teams? | onboarding, billing | assumed: a tenant is an operator company; buyers register into it via its link (`organizationSlug`, default org otherwise) |
 | Payment providers for deposits/withdrawals (e.g. card acquirer, crypto processor, bank transfer) | Phase 5/10 | manual bank-transfer flow with finance confirmation + four-eyes |
 | Affiliate networks to integrate first (and API credentials) | Phase 10 | generic S2S postback + CSV import |
 | Ad platforms for spend import (Meta/Google/TikTok app credentials) | Phase 10 | manual spend entry by staff |
