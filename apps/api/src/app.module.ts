@@ -22,14 +22,19 @@ import { OffersService } from './modules/offers/offers.service.js';
 import { CreativesService } from './modules/offers/creatives.service.js';
 import { CatalogController, CreativesController, OfferAccessController, OffersController } from './modules/offers/catalog.controller.js';
 import { LedgerService } from './modules/finance/ledger.service.js';
+import { FinanceService } from './modules/finance/finance.service.js';
+import { ApprovalsService } from './modules/finance/approvals.service.js';
+import { ReconciliationService } from './modules/finance/reconciliation.service.js';
+import { FinanceController } from './modules/finance/finance.controller.js';
+import { SettingsService } from './common/settings.service.js';
 import { CampaignsService } from './modules/campaigns/campaigns.service.js';
 import { CampaignsController } from './modules/campaigns/campaigns.controller.js';
 
 /** Infrastructure shared by every domain module. */
 @Global()
 @Module({
-  providers: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents],
-  exports: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents],
+  providers: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents, SettingsService],
+  exports: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents, SettingsService],
 })
 export class CoreModule {}
 
@@ -48,8 +53,9 @@ export class IdentityModule {}
 export class OrgModule {}
 
 @Module({
-  providers: [LedgerService],
-  exports: [LedgerService],
+  providers: [LedgerService, ApprovalsService, FinanceService, ReconciliationService],
+  controllers: [FinanceController],
+  exports: [LedgerService, ApprovalsService, FinanceService, ReconciliationService],
 })
 export class FinanceModule {}
 

@@ -10,3 +10,4 @@ apps/api/src/generated
 playwright-report
 test-results
 var
+dump.rdb

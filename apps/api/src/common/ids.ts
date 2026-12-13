@@ -7,6 +7,7 @@ export const PREFIX = {
   offer: 'ofr', advertiser: 'adv', network: 'net', category: 'cat', creative: 'crv', trafficSource: 'trs', restriction: 'rst',
   campaign: 'cmp', approval: 'apv', statusHistory: 'csh', comment: 'cmt', trackingLink: 'tlk', conversion: 'cnv', postback: 'pbk',
   wallet: 'wal', ledgerAccount: 'lac', ledgerTx: 'ltx', ledgerEntry: 'len', deposit: 'dep', withdrawal: 'wdr', approvalRequest: 'apr',
+  withdrawalEvent: 'wev', adjustment: 'adj', refund: 'rfd', settlement: 'stl', trackingEvent: 'tev', reconciliation: 'rec', reconciliationItem: 'rci',
   ticket: 'tkt', message: 'msg', task: 'task', integration: 'int', accessRequest: 'oar',
 } as const;
 

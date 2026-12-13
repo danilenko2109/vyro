@@ -31,3 +31,46 @@
 - **Tests:** 18 new (51 API tests total), including concurrent activation (5 parallel requests → one reservation), two campaigns racing for the same funds, idempotent replay and key reuse, scope checks, ledger immutability.
 - **External dependencies:** S3-compatible object storage for production creatives; malware scanning hook not yet connected (needs ClamAV or a scanning service).
 - **Known issues:** spend recognition (RESERVED → spend) arrives with spend imports in Phases 5/10; tracking links are generated in Phase 6; notifications for status changes are emitted as domain events and delivered from Phase 7/9.
+
+## Phase 5 — Financial engine (done)
+- **Implemented:**
+  - Wallet view (available, reserved, pending/approved earnings, withdrawal hold, withdrawable, paid out) and a paginated ledger.
+  - Financial summary: own wallet for buyers, the whole organization for finance staff.
+  - Deposits by manual bank transfer. Payment details are an organization setting; until they are set, deposits answer `503 INTEGRATION_NOT_CONFIGURED`. A unique reference is generated per deposit. Confirmation is always four-eyes: finance person A records the bank reference, a different person B approves, and only then is the ledger credited, once.
+  - Withdrawals:
+    - Need a recent login (step-up), respect allowed methods and a minimum, and put funds on hold immediately.
+    - Below the threshold (default 1,000 USD) one approval is enough; at or above it a second, different approver is needed.
+    - Flow: processing → paid with a provider reference. Rejection or cancellation returns the hold through a ledger reversal.
+    - The payout destination is stored encrypted and shown masked. Full status history is kept.
+  - Manual adjustments (credit or debit) and deposit refunds: always four-eyes with `finance.adjust`, never on your own wallet. A refund can never exceed the deposit.
+  - Spend recognition: moves money RESERVED → advertising spend, never beyond the reservation, idempotent, and emits a low-budget event.
+  - Settlements: move approved earnings to the available balance, exactly once per period.
+  - Generic approval queue (`/approvals`) shared by the web and, later, Telegram. Requests expire after 72 hours.
+  - Reconciliation runs:
+    - ledger integrity (cached balances vs entries, unbalanced transactions);
+    - reservations vs campaign budgets;
+    - bank or provider statement vs deposits and withdrawals.
+    Discrepancies are stored as items that finance can resolve.
+- **Files:** `apps/api/src/modules/finance/{finance,approvals,reconciliation}.service.ts`, `finance.controller.ts`, `apps/api/src/common/settings.service.ts`.
+- **DB changes:** none (Phase 1 schema).
+- **Endpoints:** `/wallets/*` (2), `/finance/ledger`, `/finance/summary`, `/deposits` (6 incl. confirm-manual, fail, refunds), `/withdrawals` (8), `/finance/adjustments`, `/campaigns/:id/spend`, `/finance/settlements` (2), `/approvals` (3), `/finance/reconciliations` (3), `/finance/settings/bank-instructions`.
+- **Tests:** 14 new, 65 API tests in total, against real Postgres and Redis. They cover:
+  - the deposit lifecycle, with idempotent retry and the four-eyes violation;
+  - double approval that does not credit twice;
+  - small and large withdrawal paths;
+  - rejection and cancellation returning funds;
+  - five concurrent withdrawals unable to overdraw;
+  - step-up enforcement;
+  - adjustments, including a debit larger than the balance being refused;
+  - refunds over the limit;
+  - spend beyond the reservation, with idempotent replay;
+  - settlement exactly once;
+  - reconciliation with a clean ledger and a statement mismatch;
+  - ledger rows that cannot be changed in the DB.
+
+  Mutation check: disabling the four-eyes check makes 3 tests fail.
+- **External dependencies:**
+  - A card, crypto or payment provider for automatic deposits and payouts. A provider adapter will be added when one is chosen; nothing pretends to be one today.
+  - The organization's bank details, set by an administrator.
+- **Business decisions:** the four-eyes threshold, minimum withdrawal and withdrawal methods are settings with conservative defaults. Withdrawal fees are not charged (`feeMinor` = 0) until fee rules are decided.
+- **Known issues:** the nightly invariant check needs the job worker, so it ships with Phase 6. Until then the same checks run on demand as `ledger_integrity` reconciliation. Spend is entered manually until ad-platform imports exist (Phase 10).
