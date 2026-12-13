@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, Link, type RouteObject } from 'react-router';
+import { createBrowserRouter, Link, type RouteObject } from 'react-router';
 import { Button, EmptyState } from '@/components/ui';
 
 const lazy = (load: () => Promise<{ default: React.ComponentType }>) => async () => ({ Component: (await load()).default });
@@ -9,7 +9,18 @@ function NotFound() {
 }
 
 const routes: RouteObject[] = [
-  { path: '/', element: <Navigate to="/app" replace /> },
+  {
+    lazy: lazy(() => import('./routes/public/PublicLayout')),
+    children: [
+      { path: '/', lazy: lazy(() => import('./routes/public/HomePage')) },
+      { path: '/features', lazy: lazy(() => import('./routes/public/FeaturesPage')) },
+      { path: '/how-it-works', lazy: lazy(() => import('./routes/public/HowItWorksPage')) },
+      { path: '/networks', lazy: lazy(() => import('./routes/public/NetworksPage')) },
+      { path: '/legal/privacy', lazy: named(() => import('./routes/public/LegalPages'), 'PrivacyPage') },
+      { path: '/legal/terms', lazy: named(() => import('./routes/public/LegalPages'), 'TermsPage') },
+      { path: '/legal/cookies', lazy: named(() => import('./routes/public/LegalPages'), 'CookiesPage') },
+    ],
+  },
   { path: '/login', lazy: lazy(() => import('./routes/auth/LoginPage')) },
   { path: '/register', lazy: lazy(() => import('./routes/auth/RegisterPage')) },
   { path: '/verify-email', lazy: named(() => import('./routes/auth/TokenPages'), 'VerifyEmailPage') },

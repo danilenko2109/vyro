@@ -46,7 +46,7 @@ DATABASE_URL=postgresql://vyra:vyra@localhost:5432/vyra pnpm test:e2e
 ```
 
 ### What runs today
-See [docs/roadmap.md](docs/roadmap.md) for phase status. Open http://localhost:5173, register, and the user app (`/app`) is fully usable: offers, campaigns, creatives, tracking, reports, finance, notifications and support. Staff steps (approving campaigns, confirming deposits) are done through the API at `/api/docs` until the Work Panel (`/work`) arrives in Phase 8.
+See [docs/roadmap.md](docs/roadmap.md) for phase status. Open http://localhost:5173 for the public site; register, and the user app (`/app`) is fully usable: offers, campaigns, creatives, tracking, reports, finance, notifications and support. Staff steps (approving campaigns, confirming deposits) are done through the API at `/api/docs` until the Work Panel (`/work`) arrives in Phase 8.
 
 ## Layout
 - `apps/api` — NestJS modular monolith (API, tracking endpoints, Telegram webhook, workers)

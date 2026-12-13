@@ -137,7 +137,7 @@
   - Redirect p99 load test → Phase 11.
   - Platform margin (network revenue minus buyer payout) is stored on each conversion and in stats, but booked in the ledger only when network settlements are imported (Phase 10).
 
-## Phase 7 — User application (parts 1–2 done; part 3, the public site, next)
+## Phase 7 — User application and public site (done, with the gaps listed below)
 - **Screens (`/app`, React):**
   - Sign-in with a 2FA step, registration, email confirmation, password reset.
   - Dashboard with a 30-day spend/revenue chart, offers catalog with filters and favourites, offer details with access requests.
@@ -157,8 +157,19 @@
   - End-to-end (`pnpm test:e2e`, Playwright against the running stack): register → confirm email → deposit with two finance approvals → creative → full wizard → staff approval → launch → tracking link → clicks → network postback → approved conversion visible → support ticket with staff reply and notification → withdrawal with step-up. Passes repeatedly against the dev database.
   - Manual check of every new screen at 1440 px and 390 px: no horizontal overflow, no console errors.
 - **Known issues and remaining work:**
-  - Public website and legal pages (privacy policy, terms, cookie policy as drafts for counsel) are not built yet: `/` currently redirects to `/app`. Next step (part 3).
   - Campaign workspace has 5 tabs; creatives, spend and per-campaign conversions are on their own pages for now. A per-campaign spend/finance tab comes with Phase 10 spend import.
   - Notification links for staff point to `/work/...`, which is built in Phase 8.
   - Support attachments are not enabled: uploads need malware scanning (an external service decision).
   - Notifications by Telegram arrive with the bot (Phase 9); by email once an email provider is configured.
+
+### Phase 7, part 3 — Public website
+- **Pages:** home (`/`) with the spec hero, product overview, key capabilities, how it works, security and reliability, FAQ and a final call to action; `/features` (eight feature areas); `/how-it-works` (nine steps); `/networks`; `/legal/privacy`, `/legal/terms`, `/legal/cookies`.
+- **Accuracy rules followed:**
+  - Every claim on the site matches what the code does today (checked against the services: audit of sign-ins, four-eyes rules, budget release, postback verification).
+  - `/networks` lists only the server-to-server postback integration, the only one built and tested.
+  - Telegram operations is marked "In development".
+  - No charts or numbers on the marketing pages, so nothing there is invented.
+- **Legal pages** are drafts written from the actual behaviour (one strictly necessary cookie `vyra_rt`, hashed visitor IPs, no analytics or third-party cookies, so no consent banner is needed). They carry a visible "Draft pending legal review" notice; the operating company, contacts, retention periods, fees and liability terms are left for counsel and are marked in brackets.
+- **Registration** links to the terms and privacy policy.
+- **Tests:** 4 new web tests (19 in total), including an axe accessibility check of the home page (it caught a definition-list structure error, now fixed). The end-to-end journey still passes. All seven pages checked at 1440 px and 390 px: no overflow, no console errors.
+- **Needs the owner:** company details and legal review of the three legal texts.

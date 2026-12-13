@@ -49,7 +49,7 @@ export default function RegisterPage() {
         <Field label="Email" error={errs.email?.message}><Input type="email" autoComplete="email" {...form.register('email')} /></Field>
         <Field label="Password" hint="At least 12 characters" error={errs.password?.message}><Input type="password" autoComplete="new-password" {...form.register('password')} /></Field>
         <div>
-          <Checkbox label={<span>I accept the terms of service and privacy policy</span>} {...form.register('terms')} />
+          <Checkbox label={<span>I accept the <Link to="/legal/terms" target="_blank" className="text-accent hover:underline">terms of service</Link> and <Link to="/legal/privacy" target="_blank" className="text-accent hover:underline">privacy policy</Link></span>} {...form.register('terms')} />
           {errs.terms && <p className="mt-1 text-xs text-danger" role="alert">{errs.terms.message}</p>}
         </div>
         <Button type="submit" loading={form.formState.isSubmitting}>Create account</Button>
