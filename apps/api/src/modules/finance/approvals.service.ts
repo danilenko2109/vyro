@@ -36,7 +36,7 @@ export class ApprovalsService {
     if (!this.executors.has(input.action)) throw new Error(`No executor registered for ${input.action}`);
     const open = await tx.approvalRequest.findFirst({ where: { organizationId: a.organizationId, action: input.action, resourceId: input.resourceId, status: 'PENDING' } });
     if (open) throw Errors.custom('APPROVAL_ALREADY_PENDING', 409, 'A second approval is already pending for this item', { approvalRequestId: open.id });
-    const ttl = await this.settings.get(a.organizationId, 'finance.approval_request_ttl_hours');
+    const ttl = await this.settings.get(a.organizationId, 'finance.approval_request_ttl_hours', tx);
     const r = await tx.approvalRequest.create({
       data: {
         id: newId('approvalRequest'), organizationId: a.organizationId, action: input.action, resourceType: input.resourceType, resourceId: input.resourceId,

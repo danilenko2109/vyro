@@ -10,8 +10,7 @@ export const RUN = Date.now().toString(36);
 export const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
 
 export async function sql<T = Record<string, unknown>>(text: string, values: unknown[] = []): Promise<T[]> {
-  if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL (same as apps/api/.env) to run the e2e tests');
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? 'postgres://postgres:postgres@localhost:51214/template1?sslmode=disable' });
   await c.connect();
   try { return (await c.query(text, values)).rows as T[]; } finally { await c.end(); }
 }

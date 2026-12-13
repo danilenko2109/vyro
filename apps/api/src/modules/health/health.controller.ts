@@ -1,3 +1,4 @@
+import { localMode } from '../../config/env.js';
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../../common/prisma.service.js';
@@ -17,7 +18,7 @@ export class HealthController {
       const t = Date.now();
       try { await fn(); return { status: 'up', latencyMs: Date.now() - t }; } catch (e) { return { status: 'down', error: (e as Error).message }; }
     };
-    const [database, redis] = await Promise.all([check(() => this.prisma.$queryRaw`SELECT 1`), check(() => this.redis.client.ping())]);
+    const [database, redis] = await Promise.all([check(() => this.prisma.$queryRaw`SELECT 1`), localMode() ? Promise.resolve({ status: 'not_used (local mode)' }) : check(() => this.redis.client.ping())]);
     return { status: database.status === 'up' ? 'ok' : 'degraded', database, redis, email: this.email.status };
   }
 }

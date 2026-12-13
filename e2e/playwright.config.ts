@@ -7,6 +7,7 @@ import { defineConfig, devices } from '@playwright/test';
  *   E2E_WEB_URL      default http://localhost:5173
  *   E2E_API_URL      default http://localhost:4000
  *   DATABASE_URL     used only to confirm test users' email addresses and grant staff roles in setup
+ *                    (default: the built-in local database started by `pnpm start`)
  *   E2E_CHROME_PATH  optional: use an installed Chrome instead of Playwright's bundled browser
  */
 export default defineConfig({

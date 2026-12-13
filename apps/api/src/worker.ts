@@ -9,6 +9,10 @@ import { WorkerService } from './modules/tracking/worker.service.js';
 
 /** Background worker: click ingestion, postback processing, scheduled maintenance. */
 async function main() {
+  if (!process.env.REDIS_URL) {
+    new Logger('Worker').log('REDIS_URL is not set: local mode runs background jobs inside the API process, so this worker is not needed.');
+    return;
+  }
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['log', 'warn', 'error'] });
   app.enableShutdownHooks();
   await app.get(WorkerService).start();

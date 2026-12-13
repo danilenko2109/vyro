@@ -17,8 +17,9 @@ export type SettingKey = keyof typeof SETTING_DEFAULTS;
 export class SettingsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async get<K extends SettingKey>(organizationId: string, key: K): Promise<(typeof SETTING_DEFAULTS)[K]> {
-    const rows = await this.prisma.platformSetting.findMany({ where: { key, organizationId: { in: [organizationId, 'platform'] } } });
+  /** Pass `db` (the transaction client) when called inside a transaction, so it does not wait for a second connection. */
+  async get<K extends SettingKey>(organizationId: string, key: K, db: Pick<PrismaService, 'platformSetting'> = this.prisma): Promise<(typeof SETTING_DEFAULTS)[K]> {
+    const rows = await db.platformSetting.findMany({ where: { key, organizationId: { in: [organizationId, 'platform'] } } });
     const org = rows.find((r) => r.organizationId === organizationId);
     const plat = rows.find((r) => r.organizationId === 'platform');
     return ((org ?? plat)?.value as (typeof SETTING_DEFAULTS)[K]) ?? SETTING_DEFAULTS[key];

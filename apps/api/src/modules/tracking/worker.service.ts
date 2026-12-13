@@ -1,4 +1,5 @@
 import { ModuleRef } from '@nestjs/core';
+import { localMode } from '../../config/env.js';
 import { OperationsService } from '../operations/operations.service.js';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Worker, type Job } from 'bullmq';
@@ -17,6 +18,7 @@ import { RiskService } from './risk.service.js';
 export class WorkerService implements OnModuleDestroy {
   private readonly log = new Logger('Worker');
   private workers: Worker[] = [];
+  private timers: NodeJS.Timeout[] = [];
 
   constructor(
     private readonly prisma: PrismaService,
@@ -29,6 +31,7 @@ export class WorkerService implements OnModuleDestroy {
   ) {}
 
   async start({ schedule = true } = {}) {
+    if (localMode()) return this.startLocal({ schedule });
     const connection = bullConnection();
     this.workers = [
       new Worker(QUEUE.clicks, (job: Job<ClickRecord>) => this.clicks.ingest(job.data), { connection, concurrency: 50 }),
@@ -43,6 +46,26 @@ export class WorkerService implements OnModuleDestroy {
       await q.upsertJobScheduler('task-reminders', { every: 60_000 }, { name: 'task-reminders' });
     }
     this.log.log('Workers started');
+  }
+
+  /** Local mode: same handlers, run in this process; schedules via timers. */
+  private startLocal({ schedule }: { schedule: boolean }) {
+    this.queues.registerLocal(QUEUE.clicks, (d) => this.clicks.ingest(d as ClickRecord));
+    this.queues.registerLocal(QUEUE.postbacks, (d, job) => this.postbacks.process((d as { postbackId: string }).postbackId, job.attemptsMade + 1 >= job.attempts));
+    this.queues.registerLocal(QUEUE.maintenance, (_d, job) => this.maintenance(job.name));
+    if (schedule) {
+      const every = (ms: number, name: string) => { const t = setInterval(() => void this.maintenance(name).catch((e: Error) => this.log.warn(`${name}: ${e.message}`)), ms); t.unref(); this.timers.push(t); };
+      every(3_600_000, 'expire-approvals');
+      every(60_000, 'task-reminders');
+      let lastNightly = '';
+      const nightly = setInterval(() => {
+        const now = new Date();
+        const day = now.toISOString().slice(0, 10);
+        if (now.getUTCHours() >= 3 && lastNightly !== day) { lastNightly = day; void this.maintenance('nightly-invariants').catch((e: Error) => this.log.warn(`nightly-invariants: ${e.message}`)); }
+      }, 60_000);
+      nightly.unref(); this.timers.push(nightly);
+    }
+    this.log.log('Background jobs running in-process (local mode, no Redis)');
   }
 
   async maintenance(name: string) {
@@ -70,6 +93,7 @@ export class WorkerService implements OnModuleDestroy {
   }
 
   async onModuleDestroy() {
+    for (const t of this.timers) clearInterval(t);
     await Promise.all(this.workers.map((w) => w.close().catch(() => undefined)));
   }
 }

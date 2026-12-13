@@ -72,7 +72,7 @@ export async function seed(prisma: PrismaClient, opts: { orgSlug: string; adminE
 }
 
 if (process.argv[1]?.endsWith('seed.ts')) {
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
+  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL!, max: Number(process.env.DATABASE_POOL_MAX ?? 10) }) });
   seed(prisma, { orgSlug: process.env.DEFAULT_ORG_SLUG ?? 'vyra', adminEmail: process.env.SEED_ADMIN_EMAIL, adminPassword: process.env.SEED_ADMIN_PASSWORD, log: true })
     .then(() => prisma.$disconnect())
     .catch(async (e) => { console.error(e); await prisma.$disconnect(); process.exit(1); });

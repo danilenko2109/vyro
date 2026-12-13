@@ -9,7 +9,10 @@ const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
   DATABASE_URL: z.string().url(),
-  REDIS_URL: z.string().default('redis://localhost:6379'),
+  /** Optional. Without it VYRA runs in local mode: in-process cache and job runner, worker inside the API process. */
+  /** Connection pool size. The built-in local database (`prisma dev`) accepts one connection at a time: use 1. */
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(200).default(20),
+  REDIS_URL: z.string().optional().transform((v) => (v && v.trim() ? v.trim() : undefined)),
   APP_URL: z.string().url().default('http://localhost:5173'),
   API_URL: z.string().url().default('http://localhost:4000'),
   /** Public base URL for tracking links and postbacks (/t/…, /postback/…). Defaults to API_URL. */
@@ -51,3 +54,6 @@ export function env(): Env {
   return cached;
 }
 export const resetEnvCache = () => { cached = undefined; };
+
+/** Single-process mode without Redis (simple local installs). */
+export const localMode = () => !env().REDIS_URL;

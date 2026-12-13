@@ -9,41 +9,39 @@ Performance marketing and traffic arbitrage operating system: offers, campaigns,
 - [Permission matrix](docs/permissions.md) (generated)
 - [Roadmap and open decisions](docs/roadmap.md)
 
-## Local development
+## Running locally (Windows, macOS, Linux)
 
-Requirements: **Node.js 22+**, **pnpm 10** (`corepack enable` installs it), and **Docker** (for PostgreSQL 16, Redis 7 and MinIO). Without Docker, a local PostgreSQL 16 and Redis 7 on the default ports work too.
+You only need **Node.js 22+** and **pnpm**. No Docker, no PostgreSQL or Redis installation.
+
+1. Install Node.js 22 or newer from https://nodejs.org (the LTS installer is fine).
+2. Install pnpm once: `npm install -g pnpm`
+3. In the project folder:
 
 ```bash
-# 1. Infrastructure
-docker compose up -d
-
-# 2. Dependencies, apps/api/.env with generated secrets, shared package, Prisma client
-pnpm bootstrap
-
-# 3. (optional) first administrator: edit apps/api/.env
-#    SEED_ADMIN_EMAIL=you@example.com
-#    SEED_ADMIN_PASSWORD=at-least-12-characters
-
-# 4. Database schema and reference data
-pnpm db:migrate
-pnpm db:seed
-
-# 5. Run (three terminals)
-pnpm dev:api     # http://localhost:4000/api/v1/health, API docs at http://localhost:4000/api/docs
-pnpm dev:worker  # background jobs: click ingestion, postback processing, nightly checks
-pnpm dev:web     # http://localhost:5173/design (design-system reference)
+pnpm install
+pnpm start
 ```
 
-In development, emails (verification, password reset) are not sent; their links are printed in the `dev:api` terminal.
+The first `pnpm start` prepares everything by itself: it creates `apps/api/.env` with new secrets and an administrator account, builds what the apps need, starts the built-in local database (Prisma's `prisma dev`, data is kept between runs), applies the database schema and loads reference data. Then it prints:
 
-Tests: `pnpm test` (needs PostgreSQL and Redis from `docker compose up -d`; the API tests create and migrate their own `vyra_test` database on first run).
+- the website and app: http://localhost:5173
+- the API documentation: http://localhost:4000/api/docs
+- the administrator email and password (also stored in `apps/api/.env`)
 
-End-to-end test of the buyer journey (needs the three dev processes running):
+Emails such as sign-up confirmation are not sent in local mode; their links appear in the terminal in the `[api]` lines. Press **Ctrl+C** to stop everything.
+
+**Tests:** `pnpm test`. The API tests start their own separate local database automatically.
+
+**End-to-end test** of the buyer journey, while `pnpm start` is running in another terminal:
 
 ```bash
 pnpm exec playwright install chromium   # once
-DATABASE_URL=postgresql://vyra:vyra@localhost:5432/vyra pnpm test:e2e
+pnpm test:e2e                            # uses the local database by default
 ```
+
+### Production-style setup (optional)
+
+For production, or to run with a regular PostgreSQL and Redis (for example via `docker compose up -d`), set `DATABASE_URL`, `DATABASE_POOL_MAX` (e.g. 20) and `REDIS_URL` in `apps/api/.env`, and run the worker as a separate process with `pnpm dev:worker` / `start:worker`. Without `REDIS_URL`, background jobs (click ingestion, postbacks, nightly checks, reminders) run inside the API process. To run the API tests against your own PostgreSQL/Redis, set `TEST_DATABASE_URL` and `TEST_REDIS_URL`.
 
 ### What runs today
 See [docs/roadmap.md](docs/roadmap.md) for phase status. Open http://localhost:5173 for the public site; register, and the user app (`/app`) is fully usable: offers, campaigns, creatives, tracking, reports, finance, notifications and support. Staff steps (approving campaigns, confirming deposits) are done through the API at `/api/docs` until the Work Panel (`/work`) arrives in Phase 8.
