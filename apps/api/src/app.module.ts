@@ -16,12 +16,20 @@ import { EmailService } from './modules/identity/email.service.js';
 import { UsersService } from './modules/org/users.service.js';
 import { AuditController, MeController, RolesController, TeamsController, UsersController } from './modules/org/org.controller.js';
 import { HealthController } from './modules/health/health.controller.js';
+import { StorageService } from './common/storage.service.js';
+import { DomainEvents } from './common/events.js';
+import { OffersService } from './modules/offers/offers.service.js';
+import { CreativesService } from './modules/offers/creatives.service.js';
+import { CatalogController, CreativesController, OfferAccessController, OffersController } from './modules/offers/catalog.controller.js';
+import { LedgerService } from './modules/finance/ledger.service.js';
+import { CampaignsService } from './modules/campaigns/campaigns.service.js';
+import { CampaignsController } from './modules/campaigns/campaigns.controller.js';
 
 /** Infrastructure shared by every domain module. */
 @Global()
 @Module({
-  providers: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService],
-  exports: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService],
+  providers: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents],
+  exports: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents],
 })
 export class CoreModule {}
 
@@ -40,7 +48,28 @@ export class IdentityModule {}
 export class OrgModule {}
 
 @Module({
-  imports: [CoreModule, IdentityModule, OrgModule],
+  providers: [LedgerService],
+  exports: [LedgerService],
+})
+export class FinanceModule {}
+
+@Module({
+  providers: [OffersService, CreativesService],
+  controllers: [OffersController, OfferAccessController, CatalogController, CreativesController],
+  exports: [OffersService, CreativesService],
+})
+export class OffersModule {}
+
+@Module({
+  imports: [OffersModule, FinanceModule],
+  providers: [CampaignsService],
+  controllers: [CampaignsController],
+  exports: [CampaignsService],
+})
+export class CampaignsModule {}
+
+@Module({
+  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule],
   controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

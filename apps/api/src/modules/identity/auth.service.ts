@@ -105,7 +105,7 @@ export class AuthService {
 
   async login(input: { email: string; password: string }, meta: ClientMeta): Promise<LoginResult> {
     const email = normalizeEmail(input.email);
-    await this.rate.hit(`login:ip:${meta.ip}`, 30, 60);
+    await this.rate.hit(`login:ip:${meta.ip}`, env().LOGIN_RATE_LIMIT_PER_IP, 60);
     await this.rate.hit(`login:acct:${email}`, 5, 60);
 
     const user = await this.prisma.user.findUnique({ where: { email } });

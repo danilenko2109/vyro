@@ -20,6 +20,7 @@
     "@swc/core": "^1.16.30",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
     "@types/node": "^22.20.8",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
@@ -33,6 +34,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1189.0",
+    "@aws-sdk/s3-request-presigner": "^3.1189.0",
     "@nestjs/common": "^12.6.3",
     "@nestjs/core": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
@@ -42,6 +45,7 @@
     "@vyra/shared": "workspace:*",
     "argon2": "^0.45.3",
     "cookie-parser": "^1.4.7",
+    "file-type": "^22.3.0",
     "helmet": "^9.0.0",
     "ioredis": "^6.1.1",
     "jose": "^6.3.1",

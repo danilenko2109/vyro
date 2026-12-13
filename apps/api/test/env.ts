@@ -9,5 +9,7 @@ export function applyTestEnv() {
     ENCRYPTION_KEY: Buffer.alloc(32, 2).toString('base64'),
     IP_HASH_SALT: 'test-only-salt',
     DEFAULT_ORG_SLUG: 'vyra',
+    // Tests log in many distinct users from one IP; the per-account limit is still exercised.
+    LOGIN_RATE_LIMIT_PER_IP: '10000',
   });
 }

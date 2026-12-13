@@ -17,12 +17,20 @@ const schema = z.object({
   ENCRYPTION_KEY: b64key,
   IP_HASH_SALT: z.string().min(8),
   DEFAULT_ORG_SLUG: z.string().default('vyra'),
+  /** Login attempts per minute per IP (per-account limit is fixed at 5/min). */
+  LOGIN_RATE_LIMIT_PER_IP: z.coerce.number().int().min(1).default(30),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_WEBHOOK_SECRET: z.string().optional(),
   TELEGRAM_BOT_USERNAME: z.string().optional(),
   SMTP_URL: z.string().optional(),
   EMAIL_FROM: z.string().default('VYRA <no-reply@example.com>'),
   SENTRY_DSN: z.string().optional(),
+  STORAGE_DIR: z.string().default('./var/storage'),
+  S3_ENDPOINT: z.string().optional(),
+  S3_REGION: z.string().default('us-east-1'),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY: z.string().optional(),
+  S3_SECRET_KEY: z.string().optional(),
 });
 
 export type Env = z.infer<typeof schema>;
