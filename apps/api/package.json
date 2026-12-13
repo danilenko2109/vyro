@@ -1,0 +1,21 @@
+{
+  "name": "@vyra/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:validate": "prisma validate"
+  },
+  "devDependencies": {
+    "dotenv": "^18.0.10",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.16",
+    "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "^8.23.1"
+  }
+}
