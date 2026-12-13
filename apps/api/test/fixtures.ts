@@ -26,13 +26,13 @@ export const balance = async (t: TestCtx, membershipId: string, type: string, cu
   (await t.prisma.ledgerAccount.findFirst({ where: { type: type as never, currency, wallet: { membershipId } } }))?.balanceMinor ?? 0n;
 
 /** An ACTIVE campaign with the given budget reserved from a funded buyer. */
-export async function activeCampaign(t: TestCtx, admin: Who, budget: string) {
+export async function activeCampaign(t: TestCtx, admin: Who, budget: string, extra: Record<string, unknown> = {}) {
   const advertiserId = (await t.http.post('/api/v1/advertisers').set(admin.auth).send({ name: `Adv ${randomUUID().slice(0, 6)}` })).body.data.id;
   const sources = (await t.http.get('/api/v1/traffic-sources').set(admin.auth)).body.data as Array<{ id: string; key: string }>;
   const offer = await t.http.post('/api/v1/offers').set(admin.auth).set(idem()).send({
     name: 'Loan lead DE', description: 'Personal loan application lead for Germany.', advertiserId, payoutModel: 'CPL', payoutAmountMinor: '1400', currency: 'USD',
-    conversionRequirements: 'Completed application form.', termsAndConditions: 'No incentivised traffic.', destinationUrl: 'https://advertiser.example/landing',
-    devices: ['mobile'], accessMode: 'PUBLIC', geos: [{ countryCode: 'DE' }],
+    conversionRequirements: 'Completed application form.', termsAndConditions: 'No incentivised traffic.', destinationUrl: 'https://advertiser.example/landing?cid={click_id}&s1={sub1}',
+    devices: ['mobile'], accessMode: 'PUBLIC', geos: [{ countryCode: 'DE' }], ...extra,
   });
   expect(offer.status).toBe(201);
   await t.http.post(`/api/v1/offers/${offer.body.data.id}/activate`).set(admin.auth);
@@ -54,5 +54,5 @@ export async function activeCampaign(t: TestCtx, admin: Who, budget: string) {
   await act(mgr, 'approve');
   const a = await act(buyer, 'activate');
   expect(a.body.data?.status, JSON.stringify(a.body)).toBe('ACTIVE');
-  return { buyer, mgr, campaignId: c.body.data.id as string };
+  return { buyer, mgr, campaignId: c.body.data.id as string, offerId: offer.body.data.id as string };
 }

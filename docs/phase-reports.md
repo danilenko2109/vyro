@@ -74,3 +74,65 @@
   - The organization's bank details, set by an administrator.
 - **Business decisions:** the four-eyes threshold, minimum withdrawal and withdrawal methods are settings with conservative defaults. Withdrawal fees are not charged (`feeMinor` = 0) until fee rules are decided.
 - **Known issues:** the nightly invariant check needs the job worker, so it ships with Phase 6. Until then the same checks run on demand as `ledger_integrity` reconciliation. Spend is entered manually until ad-platform imports exist (Phase 10).
+
+## Phase 6 — Tracking engine (done, with items moved to later phases)
+- **Tracking links:**
+  - Created per campaign with a random, unguessable token and optional default sub-ids; revocable. At most 50 active links per campaign.
+  - Scope rules: buyers manage their own links, staff see links within their scope.
+  - URL: `{TRACKING_URL}/t/{token}`.
+- **Redirect `/t/:token`:**
+  - The link is resolved from Redis (60 s cache). A campaign status change or a link revocation drops the cache immediately, so a paused campaign stops redirecting at once.
+  - Captures `sub1..sub5` and `utm_*`, a coarse device/OS/browser class, and country from a trusted CDN header when configured.
+  - The IP is stored only as a salted HMAC.
+  - Uniqueness is tracked per visitor and campaign per 24 h. Click velocity and bot user agents are flagged but never blocked.
+  - The click is queued (BullMQ); if the queue is down it is written directly, so it is never lost.
+  - The advertiser URL macros `{click_id} {sub1..5} {campaign_id} {offer_id}` are filled in. Nothing is hidden: the referrer and traffic source are not rewritten (spec §16.5).
+- **Worker (`pnpm dev:worker` / `start:worker`):**
+  - Click ingestion, idempotent on the click id, with daily aggregates updated in the same transaction.
+  - Postback processing with retries.
+  - Hourly expiry of stale approval requests.
+  - Nightly ledger and reservation invariant check (03:00 UTC); a gap raises a HIGH risk signal.
+- **Postbacks `/postback/:key` (GET or POST):**
+  - Per-integration key, optional IP allowlist, optional HMAC-SHA256 signature (required once a secret is generated), rate limit.
+  - The raw request is stored before processing, and duplicates are detected by an idempotency key.
+  - Status mapping covers pending, approved, rejected and reversed/chargeback.
+  - A postback that arrives before its click has been ingested is retried; on the last attempt it fails without paying anyone.
+- **Conversions:**
+  - Last-click attribution through the echoed click id, with a configurable window (default 720 h); the attribution explanation is stored.
+  - Payout comes from the offer, with per-GEO overrides, RevShare and Hybrid.
+  - Ledger flow: pending → `PENDING_EARNINGS`, approved → `APPROVED_EARNINGS`, rejected → reversal. Reversed claws back from approved earnings first, then from the available balance.
+  - Risk signals: fast conversion, conversion from a suspicious click, currency mismatch, unattributed conversion, duplicate conversion, invalid postback. A score ≥ 60 is never auto-approved and is held for review.
+  - Reviewers approve, reject or reverse with a reason. Owners cannot review their own conversions.
+- **Integrations (generic S2S):**
+  - Create, configure, disable, and rotate the secret (shown once, stored encrypted).
+  - The postback URL template and log are visible.
+  - Status stays `NOT_CONFIGURED` until a real postback has been processed.
+- **Stats:** `GET /stats/daily` grouped by date, campaign, offer, country, device or traffic source. CR, EPC, profit and ROI are computed on the server. Spend recorded in Phase 5 now feeds the stats.
+- **Files:** `apps/api/src/modules/tracking/*`, `apps/api/src/common/queue.service.ts`, `apps/api/src/worker.ts`.
+- **DB changes:** none (Phase 1 schema).
+- **Endpoints:**
+  - Public: `/t/:token`, `/postback/:key`.
+  - Under `/api/v1`: `campaigns/:id/tracking-links` (2), `tracking-links/:id/revoke`, `clicks`, `conversions` (5), `stats/daily`, `integrations` (5), `postbacks`.
+- **Tests:** 10 new (75 API tests in total) against real Postgres, Redis and BullMQ workers. They cover:
+  - redirect and click capture;
+  - immediate stop on pause or revoke;
+  - scope isolation;
+  - flood and bot flags;
+  - pending → approved with a duplicate postback;
+  - unknown click not paid;
+  - risky conversion held;
+  - review flows, including a chargeback after settlement;
+  - signature enforcement;
+  - the queue race;
+  - a clean nightly invariant run.
+
+  Mutation-checked: removing the risk hold, or the cache invalidation, makes tests fail.
+- **External dependencies:**
+  - A tracking domain (`TRACKING_URL`) and a CDN that sets a country header (`GEO_COUNTRY_HEADER`). Without it, country is unknown; no GeoIP database is bundled.
+  - The networks' postback setup (they need the URL and, optionally, the secret).
+- **Moved / known issues:**
+  - CSV conversion import → Phase 10.
+  - First-click model and the five-stage funnel configuration → Phase 8 (admin).
+  - Risk case review API and UI → Phase 8.
+  - Redirect p99 load test → Phase 11.
+  - Platform margin (network revenue minus buyer payout) is stored on each conversion and in stats, but booked in the ledger only when network settlements are imported (Phase 10).

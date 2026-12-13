@@ -13,6 +13,7 @@ import type { Actor } from '../rbac/actor.js';
 import { LedgerService } from './ledger.service.js';
 import { ApprovalsService } from './approvals.service.js';
 import type { WithdrawalStatus } from '../../generated/prisma/enums.js';
+import { StatsService } from '../tracking/stats.service.js';
 
 const big = (v: string | bigint) => (typeof v === 'bigint' ? v : BigInt(v));
 
@@ -31,6 +32,7 @@ export class FinanceService implements OnModuleInit {
     private readonly policy: PolicyService,
     private readonly rbac: RbacService,
     private readonly events: DomainEvents,
+    private readonly stats: StatsService,
   ) {}
 
   onModuleInit() {
@@ -498,6 +500,7 @@ export class FinanceService implements OnModuleInit {
         const n = await tx.campaignBudget.updateMany({ where: { campaignId, reservedMinor: { gte: amount } }, data: { reservedMinor: { decrement: amount }, spentMinor: { increment: amount } } });
         if (!n.count) throw Errors.custom('SPEND_EXCEEDS_RESERVATION', 409, 'Spend exceeds the reserved budget');
         await tx.trackingEvent.create({ data: { id: newId('trackingEvent'), organizationId: c.organizationId, campaignId, kind: 'spend_import', payload: { amountMinor: amount.toString(), currency: c.budget!.currency, source: 'manual', note: input.note ?? null }, occurredAt: new Date(input.date) } });
+        await this.stats.bump(tx, { organizationId: c.organizationId, date: new Date(input.date), campaignId, offerId: c.offerId, ownerMembershipId: c.ownerMembershipId, trafficSourceId: c.trafficSourceId, currency: c.budget!.currency }, { spendMinor: amount });
         await this.audit.record({ action: 'campaign.spend_recorded', resourceType: 'campaign', resourceId: campaignId, metadata: { amountMinor: amount.toString(), date: input.date } }, tx);
       }
       return r;

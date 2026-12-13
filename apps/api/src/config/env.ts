@@ -12,6 +12,10 @@ const schema = z.object({
   REDIS_URL: z.string().default('redis://localhost:6379'),
   APP_URL: z.string().url().default('http://localhost:5173'),
   API_URL: z.string().url().default('http://localhost:4000'),
+  /** Public base URL for tracking links and postbacks (/t/…, /postback/…). Defaults to API_URL. */
+  TRACKING_URL: z.string().url().optional(),
+  /** Header set by a trusted edge/CDN with the visitor's ISO country (e.g. cf-ipcountry). Unset = country unknown. */
+  GEO_COUNTRY_HEADER: z.string().optional(),
   CORS_ORIGINS: z.string().optional(),
   JWT_ACCESS_SECRET: b64key,
   ENCRYPTION_KEY: b64key,

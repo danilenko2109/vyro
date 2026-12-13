@@ -12,7 +12,9 @@
     "start": "node dist/main.js",
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
-    "prisma:deploy": "prisma migrate deploy"
+    "prisma:deploy": "prisma migrate deploy",
+    "start:worker": "node dist/worker.js",
+    "dev:worker": "nest start --watch --entryFile worker"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.15",
@@ -44,6 +46,7 @@
     "@prisma/client": "7.10.1",
     "@vyra/shared": "workspace:*",
     "argon2": "^0.45.3",
+    "bullmq": "^6.7.14",
     "cookie-parser": "^1.4.7",
     "file-type": "^22.3.0",
     "helmet": "^9.0.0",

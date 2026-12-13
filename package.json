@@ -11,6 +11,7 @@
     "db:seed": "pnpm --filter @vyra/api seed",
     "dev:api": "pnpm --filter @vyra/api dev",
     "dev:web": "pnpm --filter @vyra/web dev",
+    "dev:worker": "pnpm --filter @vyra/api dev:worker",
     "build": "pnpm --filter @vyra/shared build && pnpm -r --filter !@vyra/shared build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",

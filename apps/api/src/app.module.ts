@@ -29,12 +29,22 @@ import { FinanceController } from './modules/finance/finance.controller.js';
 import { SettingsService } from './common/settings.service.js';
 import { CampaignsService } from './modules/campaigns/campaigns.service.js';
 import { CampaignsController } from './modules/campaigns/campaigns.controller.js';
+import { QueueService } from './common/queue.service.js';
+import { StatsService } from './modules/tracking/stats.service.js';
+import { RiskService } from './modules/tracking/risk.service.js';
+import { LinksService } from './modules/tracking/links.service.js';
+import { ClicksService } from './modules/tracking/clicks.service.js';
+import { ConversionsService } from './modules/tracking/conversions.service.js';
+import { PostbacksService } from './modules/tracking/postbacks.service.js';
+import { IntegrationsService } from './modules/tracking/integrations.service.js';
+import { WorkerService } from './modules/tracking/worker.service.js';
+import { PostbackController, RedirectController, TrackingController } from './modules/tracking/tracking.controller.js';
 
 /** Infrastructure shared by every domain module. */
 @Global()
 @Module({
-  providers: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents, SettingsService],
-  exports: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents, SettingsService],
+  providers: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents, SettingsService, QueueService, StatsService, RiskService],
+  exports: [PrismaService, RedisService, RateLimitService, AuditService, RbacService, PolicyService, IdempotencyInterceptor, EmailService, StorageService, DomainEvents, SettingsService, QueueService, StatsService, RiskService],
 })
 export class CoreModule {}
 
@@ -75,7 +85,15 @@ export class OffersModule {}
 export class CampaignsModule {}
 
 @Module({
-  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule],
+  imports: [FinanceModule],
+  providers: [LinksService, ClicksService, ConversionsService, PostbacksService, IntegrationsService, WorkerService],
+  controllers: [RedirectController, PostbackController, TrackingController],
+  exports: [LinksService, ClicksService, ConversionsService, PostbacksService, IntegrationsService, WorkerService],
+})
+export class TrackingModule {}
+
+@Module({
+  imports: [CoreModule, IdentityModule, OrgModule, FinanceModule, OffersModule, CampaignsModule, TrackingModule],
   controllers: [HealthController],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

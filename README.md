@@ -28,8 +28,9 @@ pnpm bootstrap
 pnpm db:migrate
 pnpm db:seed
 
-# 5. Run (two terminals)
+# 5. Run (three terminals)
 pnpm dev:api     # http://localhost:4000/api/v1/health, API docs at http://localhost:4000/api/docs
+pnpm dev:worker  # background jobs: click ingestion, postback processing, nightly checks
 pnpm dev:web     # http://localhost:5173/design (design-system reference)
 ```
 
